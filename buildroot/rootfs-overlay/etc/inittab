@@ -1,0 +1,10 @@
+# MaFe OS — sysvinit
+::sysinit:/etc/init.d/rcS
+
+# Наш шелл сразу на консоли (без логина и без X11)
+tty1::respawn:/usr/bin/mafe-shell
+
+# Serial-консоль для отладки (можно закомментировать)
+#ttyAMA0::respawn:/sbin/getty -L 115200 ttyAMA0 vt100
+
+::shutdown:/bin/umount -a -r

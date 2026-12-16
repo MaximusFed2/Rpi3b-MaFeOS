@@ -1,0 +1,69 @@
+#!/bin/sh
+# ============================================================
+# MaFe OS — мост к Steam (честный вариант для ARM)
+# Поддерживает: status | workshop <appid> <itemid> | link | list
+# ============================================================
+
+echo "MaFe Steam Bridge 1.0 (ARM / Raspberry Pi 3B+)"
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+case "${1:-status}" in
+  status)
+    echo "----------------------------------------"
+    echo "Steam Linux client: NOT available for ARM"
+    echo "  Official client is x86_64 only."
+    echo "  Realistic paths:"
+    echo "   1) Steam Link - stream games from your PC"
+    echo "   2) Box86/Box64 + wine - experimental, slow"
+    echo "   3) steamcmd under Box86 - Workshop downloads"
+    echo "----------------------------------------"
+    if have steamcmd; then
+      echo "steamcmd: FOUND ($(command -v steamcmd))"
+    else
+      echo "steamcmd: NOT FOUND (install via box86 + i386 libs)"
+    fi
+    if have steamlink; then echo "Steam Link: FOUND"; else echo "Steam Link: NOT FOUND"; fi
+    if have box64; then echo "Box64: FOUND"; elif have box86; then echo "Box86: FOUND"; else echo "Box86/Box64: NOT FOUND"; fi
+    ;;
+
+  workshop)
+    APPID="$2"; ITEM="$3"
+    if [ -z "$APPID" ] || [ -z "$ITEM" ]; then
+      echo "Usage: mafe-steam-bridge workshop <appid> <itemid>"
+      exit 1
+    fi
+    if have steamcmd; then
+      echo "Downloading Workshop item $ITEM for app $APPID..."
+      steamcmd +login anonymous +workshop_download_item "$APPID" "$ITEM" +quit
+    else
+      echo "steamcmd is not installed."
+      echo "On ARM it must run under Box86/Box64 with 32-bit x86 libraries."
+      echo "Install: box86 + lib32stdc++6 + steamcmd, then retry."
+      exit 2
+    fi
+    ;;
+
+  link)
+    if have steamlink; then
+      exec steamlink
+    else
+      echo "Steam Link is not installed."
+      echo "Use a prebuilt ARM Steam Link binary or build from source."
+      exit 2
+    fi
+    ;;
+
+  list)
+    echo "Installed compatible launchers:"
+    have retroarch && echo "  - RetroArch"
+    have box64 && echo "  - Box64 (x86_64 emulation)"
+    have box86 && echo "  - Box86 (x86 emulation)"
+    echo "Native MaFe games: /usr/share/mafeos/plugins/*.plugin"
+    ;;
+
+  *)
+    echo "Usage: mafe-steam-bridge {status|workshop <appid> <itemid>|link|list}"
+    exit 1
+    ;;
+esac
