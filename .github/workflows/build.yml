@@ -1,0 +1,31 @@
+name: Build MaFe OS firmware
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Buildroot dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential git wget cpio unzip rsync bc file libssl-dev
+
+      - name: Make scripts executable
+        run: chmod +x scripts/*.sh tools/mafe-steam-bridge
+
+      - name: Build firmware
+        run: ./scripts/build.sh
+
+      - name: Upload image
+        uses: actions/upload-artifact@v4
+        with:
+          name: mafe-os-sdcard
+          path: output/images/*
+          if-no-files-found: error
