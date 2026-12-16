@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Запрещаем браузеру масштабировать UI: экран 7" — это устройство, а не сайт -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0e17" />
+  <title>MaFe OS · Raspberry Pi Edition</title>
+  <link rel="stylesheet" href="css/os.css" />
+</head>
+<body data-theme="standart" data-wallpaper="standart">
+
+  <!-- ═══════════════ ЗАГРУЗЧИК ═══════════════ -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-logo">M<span>a</span>Fe</div>
+    <div class="boot-subtitle">OS · Raspberry Pi 3B+</div>
+    <div class="boot-bar"><i></i></div>
+    <div class="boot-tip" id="boot-tip">Загрузка ядра…</div>
+  </div>
+
+  <!-- ═══════════════ СИСТЕМА ═══════════════ -->
+  <div id="os" class="os hidden">
+
+    <!-- Строка состояния (всегда сверху) -->
+    <header id="statusbar" class="statusbar">
+      <div class="sb-left">
+        <span class="sb-logo" data-action="home">M<span>a</span>Fe</span>
+        <span class="sb-divider"></span>
+        <span class="sb-clock" id="sb-clock">00:00</span>
+        <span class="sb-date" id="sb-date">—</span>
+      </div>
+      <div class="sb-center" id="sb-app-title">Main menu</div>
+      <div class="sb-right">
+        <span class="sb-indicator" id="sb-touch" title="Активных касаний">✋ <b>0</b>/5</span>
+        <span class="sb-indicator" id="sb-pad" title="Геймпад">🎮 <b>—</b></span>
+        <span class="sb-indicator" id="sb-wifi" title="Сеть">📶 <b>—</b></span>
+        <span class="sb-indicator" id="sb-battery" title="Заряд">🔋 <b>—</b></span>
+        <button class="sb-btn" data-action="home" title="B.Home меню">☰</button>
+      </div>
+    </header>
+
+    <!-- Рабочая область: две панели, как на набросках -->
+    <main id="workspace" class="workspace">
+      <aside id="side-panel" class="side-panel" aria-label="Навигация"></aside>
+      <section id="content-panel" class="content-panel" aria-label="Содержимое"></section>
+    </main>
+
+    <!-- Нижняя панель быстрого доступа -->
+    <nav id="dock" class="dock" aria-label="Быстрые приложения"></nav>
+  </div>
+
+  <!-- Слой визуализации касаний (до 5 одновременных) -->
+  <div id="touch-layer" class="touch-layer" aria-hidden="true"></div>
+
+  <!-- Всплывающие уведомления -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Микро-меню (кнопка Y геймпада / 4 касания) -->
+  <div id="micro-menu" class="overlay hidden">
+    <div class="sheet micro-sheet">
+      <div class="sheet-title">Микро-меню <span class="sheet-hint">Y / 4 касания</span></div>
+      <div id="micro-actions" class="sheet-actions"></div>
+    </div>
+  </div>
+
+  <!-- B.Home меню (кнопка Home / 3 касания) -->
+  <div id="vhome" class="overlay hidden">
+    <div class="sheet vhome-sheet">
+      <div class="sheet-title">B.Home меню <span class="sheet-hint">Home / 3 касания</span></div>
+      <div class="vhome-grid" id="vhome-grid"></div>
+      <div class="vhome-wallpapers">
+        <div class="sheet-subtitle">Заставки</div>
+        <div id="vhome-wallpaper-grid" class="wallpaper-grid"></div>
+      </div>
+      <button class="btn btn-ghost sheet-close" data-action="close-overlays">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Виртуальная клавиатура -->
+  <div id="keyboard" class="keyboard hidden" aria-label="Виртуальная клавиатура">
+    <div class="kb-head">
+      <span id="kb-target-label">Ввод</span>
+      <div class="kb-head-actions">
+        <button class="kb-btn kb-special" data-key="Backspace">⌫</button>
+        <button class="kb-btn kb-special" data-key="Enter">↵</button>
+        <button class="kb-btn kb-special" data-action="kb-close">✕</button>
+      </div>
+    </div>
+    <div id="kb-rows" class="kb-rows"></div>
+  </div>
+
+  <!-- Первоначальная настройка -->
+  <div id="setup" class="setup hidden" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+    <div class="setup-card">
+      <div class="setup-side">
+        <div class="setup-logo">M<span>a</span>Fe</div>
+        <div class="setup-version">OS 1.0 · RPi 3B+</div>
+        <div class="setup-steps" id="setup-steps"></div>
+      </div>
+      <div class="setup-main">
+        <div class="setup-progress"><i id="setup-progress-bar"></i></div>
+        <div id="setup-body" class="setup-body"></div>
+        <div class="setup-footer">
+          <button class="btn btn-ghost" id="setup-back">Назад</button>
+          <button class="btn btn-primary" id="setup-next">Далее</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно (общий механизм) -->
+  <div id="modal" class="overlay hidden">
+    <div class="sheet modal-sheet">
+      <div class="sheet-title" id="modal-title">—</div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script src="js/core.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/apps.js"></script>
+  <script src="js/setup.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
