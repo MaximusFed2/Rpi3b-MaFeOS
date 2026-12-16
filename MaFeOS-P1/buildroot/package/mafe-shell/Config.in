@@ -1,7 +1,0 @@
-config BR2_PACKAGE_MAFE_SHELL
-	bool "mafe shell"
-	depends on BR2_LINUX_KERNEL
-	help
-	  Собственный графический шелл MaFe OS: работает напрямую с
-	  /dev/fb0 и /dev/input/event*, без X11 и без браузера.
-	  Поддерживает 5 одновременных касаний и геймпад.
