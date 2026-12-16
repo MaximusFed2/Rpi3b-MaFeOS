@@ -10,4 +10,4 @@ COPY . /mafeos
 WORKDIR /mafeos
 RUN chmod +x scripts/*.sh tools/mafe-steam-bridge
 
-CMD ["/bin/sh", "-c", "/mafeos/scripts/build.sh && cp -av /mafeos/output /output 2>/dev/null || true"]
+CMD ["/bin/sh", "-c", "/mafeos/scripts/build.sh && mkdir -p /out && cp -av /mafeos/output/. /out/"]

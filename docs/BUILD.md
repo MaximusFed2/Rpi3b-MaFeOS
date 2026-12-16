@@ -40,7 +40,7 @@ docker run --rm -v ${PWD}:/out mafeos-build `
 |---|---|
 | `BR2_LINUX_KERNEL_CUSTOM_REPO_VERSION` | версия ядра (по умолчанию `rpi-5.10.y`) |
 | `BR2_TARGET_ROOTFS_EXT2_SIZE` | размер rootfs (по умолчанию 256 МБ) |
-| `BR2_PACKAGE_RETROARCH` | ретро-эмулятор; убери, если пакет отсутствует в выбранной версии Buildroot |
+| `.plugin` в `usr/share/mafeos/plugins` | ретро-эмуляторы и свои игры подключаются здесь; готового пакета RetroArch в Buildroot 2024.02 нет |
 | `BR2_PACKAGE_DROPBEAR` | SSH-доступ по сети |
 | `BR2_PACKAGE_WPA_SUPPLICANT` | Wi-Fi |
 

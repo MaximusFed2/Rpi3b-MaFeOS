@@ -4,6 +4,9 @@
 # ============================================================
 set -e
 
+# Buildroot не работает с PATH, содержащим пробелы (часто приходит из Windows/WSL)
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BR_VERSION="${BR_VERSION:-2024.02.x}"
 WORK="${WORK:-/tmp/mafeos-buildroot}"
@@ -19,8 +22,14 @@ if [ ! -d "$WORK/.git" ]; then
   git clone --depth 1 -b "$BR_VERSION" https://github.com/buildroot/buildroot.git "$WORK"
 fi
 
+# Buildroot не переносит пробелы в BR2_EXTERNAL — используем symlink без пробелов
+EXT="$ROOT/buildroot"
+case "$EXT" in
+  *" "*) ln -sfn "$EXT" /tmp/mafeos-external; EXT=/tmp/mafeos-external ;;
+esac
+
 cd "$WORK"
-make BR2_EXTERNAL="$ROOT/buildroot" mafe_os_defconfig
+make BR2_EXTERNAL="$EXT" mafe_os_defconfig
 make -j"$JOBS"
 
 mkdir -p "$ROOT/output"

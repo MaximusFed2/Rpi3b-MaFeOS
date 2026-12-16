@@ -1,0 +1,4 @@
+# Корневой Config.in external tree MaFe OS
+# Buildroot требует этот файл при вызове make BR2_EXTERNAL=... mafe_os_defconfig
+
+source "$BR2_EXTERNAL_MAFE_OS_PATH/package/mafe-shell/Config.in"
