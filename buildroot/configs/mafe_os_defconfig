@@ -19,8 +19,8 @@ BR2_LINUX_KERNEL_INSTALL_TARGET=y
 
 # ── Прошивка и rootfs ───────────────────────────────────────
 BR2_PACKAGE_RPI_FIRMWARE=y
-BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE="$(BR2_EXTERNAL_MAFE_OS_PATH)/buildroot/rootfs-overlay/boot/config.txt"
-BR2_PACKAGE_RPI_FIRMWARE_CMDLINE_FILE="$(BR2_EXTERNAL_MAFE_OS_PATH)/buildroot/rootfs-overlay/boot/cmdline.txt"
+BR2_PACKAGE_RPI_FIRMWARE_CONFIG_FILE="$(BR2_EXTERNAL_MAFE_OS_PATH)/rootfs-overlay/boot/config.txt"
+BR2_PACKAGE_RPI_FIRMWARE_CMDLINE_FILE="$(BR2_EXTERNAL_MAFE_OS_PATH)/rootfs-overlay/boot/cmdline.txt"
 BR2_TARGET_ROOTFS_EXT2=y
 BR2_TARGET_ROOTFS_EXT2_SIZE="256M"
 BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_MAFE_OS_PATH)/rootfs-overlay"
