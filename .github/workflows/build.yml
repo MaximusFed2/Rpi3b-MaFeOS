@@ -18,7 +18,7 @@ jobs:
             build-essential git wget cpio unzip rsync bc file libssl-dev
 
       - name: Make scripts executable
-        run: chmod +x scripts/*.sh tools/mafe-steam-bridge
+        run: chmod +x scripts/*.sh tools/mafe-steam-bridge buildroot/board/post-image.sh
 
       - name: Build firmware
         run: ./scripts/build.sh
