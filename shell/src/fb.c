@@ -13,6 +13,7 @@
 static int fd = -1;
 static int W = 0, H = 0, BPP = 0, STRIDE = 0;
 static unsigned char *fbmem = NULL, *back = NULL;
+static size_t fb_map_size = 0;
 static uint32_t rshift, gshift, bshift, rmask, gmask, bmask;
 
 MColor fb_rgb(uint8_t r, uint8_t g, uint8_t b)
@@ -42,11 +43,12 @@ int fb_init(void)
   }
   STRIDE = (int)f.line_length ? (int)f.line_length : W * (BPP / 8);
   size = (size_t)STRIDE * (size_t)(v.yres_virtual ? (int)v.yres_virtual : H);
-  fbmem = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+  fb_map_size = size;
+  fbmem = mmap(NULL, fb_map_size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
   if (fbmem == MAP_FAILED) { perror("fb mmap"); close(fd); fd = -1; return -1; }
-  back = (unsigned char *)malloc(size);
+  back = (unsigned char *)malloc(fb_map_size);
   if (!back) { munmap(fbmem, size); close(fd); fd = -1; return -1; }
-  memset(back, 0, size);
+  memset(back, 0, fb_map_size);
   fb_clear(fb_rgb(10, 14, 23));
   fb_present();
   return 0;
@@ -55,11 +57,10 @@ int fb_init(void)
 void fb_close(void)
 {
   if (!fbmem) return;
-  size_t size = (size_t)STRIDE * (size_t)H;
-  munmap(fbmem, size);
+  if (fb_map_size) munmap(fbmem, fb_map_size);
   free(back);
   if (fd >= 0) close(fd);
-  fbmem = back = NULL; fd = -1;
+  fbmem = back = NULL; fb_map_size = 0; fd = -1;
 }
 
 int fb_width(void)  { return W; }

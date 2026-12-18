@@ -30,8 +30,15 @@ static int qhead = 0, qtail = 0;
 MTouch touches[MAFE_MAX_TOUCH];
 
 /* жест */
-static int g_active = 0, g_max = 0, g_start = 0, g_cx = 0, g_cy = 0, g_moved = 0;
-static int g_last_stick = 0;
+static int g_active = 0, g_max = 0, g_cx = 0, g_cy = 0, g_moved = 0;
+static long long g_start_ms = 0, g_last_stick_ms = 0;
+
+static long long monotonic_ms(void)
+{
+  struct timespec ts;
+  if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) return 0;
+  return (long long)ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
+}
 
 static void push(MEvent e)
 {
@@ -43,7 +50,7 @@ static void push(MEvent e)
 
 static void gesture_begin(void)
 {
-  g_active = 1; g_max = 0; g_moved = 0; g_start = (int)(clock() / 1000);
+  g_active = 1; g_max = 0; g_moved = 0; g_start_ms = monotonic_ms();
   int x = 0, y = 0, n = 0, i;
   for (i = 0; i < MAFE_MAX_TOUCH; i++) if (touches[i].down) { x += touches[i].x; y += touches[i].y; n++; }
   if (n) { g_cx = x / n; g_cy = y / n; }
@@ -63,7 +70,7 @@ static void gesture_update(void)
 
 static void gesture_end(void)
 {
-  int quick = (int)(clock() / 1000) - g_start < 500 && g_moved < 2500;
+  int quick = monotonic_ms() - g_start_ms < 500 && g_moved < 2500;
   MEvent e = {0};
   if (quick) {
     if (g_max == 3) e.type = EV_GESTURE_3_HOME;
@@ -172,8 +179,8 @@ static void handle_pad(const struct input_event *ev, Dev *d)
     } else if ((ev->code == ABS_X || ev->code == ABS_Y) && abs(ev->value) > 20000) {
       int dir = ev->code == ABS_X ? (ev->value > 0 ? EV_BTN_RIGHT : EV_BTN_LEFT)
                                   : (ev->value > 0 ? EV_BTN_DOWN : EV_BTN_UP);
-      clock_t now = clock();
-      if ((int)now - g_last_stick > 250) { e.type = dir; push(e); g_last_stick = (int)now; }
+      long long now = monotonic_ms();
+      if (now - g_last_stick_ms > 250) { e.type = dir; push(e); g_last_stick_ms = now; }
     }
   }
 }

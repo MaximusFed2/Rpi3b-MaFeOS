@@ -1,7 +1,9 @@
-# MaFe OS — config.txt для Raspberry Pi 3B+
-gpu_mem=16
+# MaFe OS boot configuration for Raspberry Pi 3B+
+start_file=start.elf
+fixup_file=fixup.dat
+kernel=zImage
+disable_overscan=1
+gpu_mem=64
 dtoverlay=vc4-kms-v3d
 disable_splash=1
 enable_uart=0
-# Для официального 7" DSI-экрана драйвер тача определяется ядром автоматически.
-# Для SPI-экранов добавьте dtoverlay по инструкции производителя.
