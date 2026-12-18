@@ -28,7 +28,8 @@ case "$EXT" in
   *" "*) ln -sfn "$EXT" /tmp/mafeos-external; EXT=/tmp/mafeos-external ;;
 esac
 
-chmod +x "$ROOT/buildroot/board/post-image.sh"
+chmod 755 "$ROOT/buildroot/board/post-image.sh"
+test -x "$ROOT/buildroot/board/post-image.sh"
 
 cd "$WORK"
 make BR2_EXTERNAL="$EXT" mafe_os_defconfig
