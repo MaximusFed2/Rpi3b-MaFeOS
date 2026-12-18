@@ -33,7 +33,11 @@ make BR2_EXTERNAL="$EXT" mafe_os_defconfig
 make -j"$JOBS"
 
 mkdir -p "$ROOT/output"
-cp -v "$WORK"/output/images/* "$ROOT/output/" 2>/dev/null || true
+cp -v "$WORK"/output/images/* "$ROOT/output/"
+if [ ! -s "$ROOT/output/sdcard.img" ]; then
+  echo "Ошибка: Buildroot не создал output/sdcard.img" >&2
+  exit 1
+fi
 echo ""
 echo "Готово! Образ: $ROOT/output/sdcard.img"
 echo "Запись: sudo dd if=sdcard.img of=/dev/sdX bs=4M conv=fsync"
